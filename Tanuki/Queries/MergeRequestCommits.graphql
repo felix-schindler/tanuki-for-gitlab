@@ -24,6 +24,7 @@ query MergeRequestCommits($first: Int!, $after: String, $fullPath: ID!, $iid: St
           }
           pipelines {
             nodes {
+              iid
               status
             }
           }

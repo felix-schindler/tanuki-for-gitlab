@@ -8,7 +8,7 @@ nonisolated public struct MergeRequestCommitsQuery: GraphQLQuery {
   public static let operationName: String = "MergeRequestCommits"
   public static let operationDocument: ApolloAPI.OperationDocument = .init(
     definition: .init(
-      #"query MergeRequestCommits($first: Int!, $after: String, $fullPath: ID!, $iid: String!) { project(fullPath: $fullPath) { __typename id mergeRequest(iid: $iid) { __typename commits(first: $first, after: $after) { __typename pageInfo { __typename hasNextPage endCursor } nodes { __typename id title shortId authorName author { __typename avatarUrl name username } authoredDate webUrl signature { __typename verificationStatus } pipelines { __typename nodes { __typename status } } } } } } }"#
+      #"query MergeRequestCommits($first: Int!, $after: String, $fullPath: ID!, $iid: String!) { project(fullPath: $fullPath) { __typename id mergeRequest(iid: $iid) { __typename commits(first: $first, after: $after) { __typename pageInfo { __typename hasNextPage endCursor } nodes { __typename id title shortId authorName author { __typename avatarUrl name username } authoredDate webUrl signature { __typename verificationStatus } pipelines { __typename nodes { __typename iid status } } } } } } }"#
     ))
 
   public var first: Int32
@@ -257,12 +257,15 @@ nonisolated public struct MergeRequestCommitsQuery: GraphQLQuery {
                 @_spi(Execution) public static var __parentType: any ApolloAPI.ParentType { GitLabAPI.Objects.Pipeline }
                 @_spi(Execution) public static var __selections: [ApolloAPI.Selection] { [
                   .field("__typename", String.self),
+                  .field("iid", String.self),
                   .field("status", GraphQLEnum<GitLabAPI.PipelineStatusEnum>.self),
                 ] }
                 @_spi(Execution) public static var __fulfilledFragments: [any ApolloAPI.SelectionSet.Type] { [
                   MergeRequestCommitsQuery.Data.Project.MergeRequest.Commits.Node.Pipelines.Node.self
                 ] }
 
+                /// Internal ID of the pipeline.
+                public var iid: String { __data["iid"] }
                 /// Status of the pipeline (CREATED, WAITING_FOR_RESOURCE, PREPARING, WAITING_FOR_CALLBACK, PENDING, RUNNING, FAILED, SUCCESS, CANCELED, CANCELING, SKIPPED, MANUAL, SCHEDULED)
                 public var status: GraphQLEnum<GitLabAPI.PipelineStatusEnum> { __data["status"] }
               }

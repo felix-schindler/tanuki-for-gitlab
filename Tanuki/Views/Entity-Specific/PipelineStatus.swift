@@ -12,16 +12,20 @@ struct PipelineStatus: View {
 	private let state: GraphQLEnum<GitLabAPI.PipelineStatusEnum>
 	private let icon: String
 	private let color: SwiftUI.Color
+	private let pipeline: (fullPath: String, iid: String)?
 
-	@State
-	private var showInfo = false
-
-	init(_ state: GraphQLEnum<GitLabAPI.PipelineStatusEnum>) {
+	init(_ state: GraphQLEnum<GitLabAPI.PipelineStatusEnum>, fullPath: String? = nil, iid: String? = nil) {
 		self.state = state
 
 		let style = Self.style(for: state)
 		self.icon = style.icon
 		self.color = style.color
+
+		if let fullPath, let iid {
+			self.pipeline = (fullPath, iid)
+		} else {
+			self.pipeline = nil
+		}
 	}
 
 	/// REST APIs return lowercase statuses (`"running"`); GraphQL uses uppercase enum cases.
@@ -61,25 +65,24 @@ struct PipelineStatus: View {
 	}
 
 	public var body: some View {
-		VStack {
-			RoundIconButton("Pipeline status", icon: icon) {
-				Haptics.shared.play(.light)
-				showInfo = true
-			}
-			.tint(self.color)
+		if let pipeline {
+			NavigationLink(
+				destination: PipelineLoader(fullPath: pipeline.fullPath, iid: pipeline.iid),
+				label: {
+					Image(systemName: icon)
+						.foregroundStyle(self.color)
+				}
+			)
+			.labelStyle(.iconOnly)
 			.controlSize(.mini)
-		}.sheet(isPresented: $showInfo) {
-			VStack(alignment: .leading) {
-				PopupHeader(
-					title: "Pipeline status",
-					onClose: {
-						showInfo = false
-					})
-				Text("The current Pipeline status is \"\(state.rawValue)\"")
-				Spacer()
-			}
-			.padding()
-			.presentationDetents([.fraction(0.2), .medium])
+			.adaptiveButtonStyle()
+			.buttonBorderShape(.circle)
+			.accessibilityLabel("Pipeline status")
+		} else {
+			Image(systemName: icon)
+				.foregroundStyle(self.color)
+				.frame(minWidth: 30, minHeight: 30)
+				.accessibilityLabel("Pipeline status: \(state.rawValue)")
 		}
 	}
 }

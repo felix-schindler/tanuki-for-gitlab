@@ -124,7 +124,7 @@ struct ProjectLoader: View {
 					let projectId = project.id.toIntId()
 				{
 					Section("Last commit") {
-						SmallCommitView(lastCommit, projectId)
+						SmallCommitView(lastCommit, projectId, fullPath: fullPath)
 					}
 				}
 

@@ -42,6 +42,7 @@ private struct RestCommit: NewCommit {
 	var webUrl: String { commit.webUrl }
 	var _signatureVerificationStatus: String? { verificationStatus }
 	var _lastPipelineStatus: GraphQLEnum<GitLabAPI.PipelineStatusEnum>? { nil }
+	var _lastPipelineIid: String? { nil }
 }
 
 private struct CommitRow: View {

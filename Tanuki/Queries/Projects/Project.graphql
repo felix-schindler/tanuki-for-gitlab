@@ -71,6 +71,7 @@ query Project($fullPath: ID!) {
           }
           pipelines {
             nodes {
+              iid
               status
             }
           }

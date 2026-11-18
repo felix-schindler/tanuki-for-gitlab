@@ -10,14 +10,16 @@ import TanukiShared
 
 struct SmallCommitView: View {
 	private let projectId: Int?
+	private let fullPath: String?
 	private let commit: NewCommit
 
 	@State
 	private var showVerified = false
 
-	init(_ commit: NewCommit, _ projectId: Int? = nil) {
+	init(_ commit: NewCommit, _ projectId: Int? = nil, fullPath: String? = nil) {
 		self.commit = commit
 		self.projectId = projectId
+		self.fullPath = fullPath
 	}
 
 	public var body: some View {
@@ -47,7 +49,7 @@ struct SmallCommitView: View {
 				if commit._lastPipelineStatus != nil || isCommitVerified {
 					HStack {
 						if let status = commit._lastPipelineStatus {
-							PipelineStatus(status)
+							PipelineStatus(status, fullPath: fullPath, iid: commit._lastPipelineIid)
 						}
 
 						if isCommitVerified {

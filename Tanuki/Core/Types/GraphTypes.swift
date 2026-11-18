@@ -716,6 +716,7 @@ protocol NewCommit {
 	var webUrl: String { get }
 	var _signatureVerificationStatus: String? { get }
 	var _lastPipelineStatus: GraphQLEnum<GitLabAPI.PipelineStatusEnum>? { get }
+	var _lastPipelineIid: String? { get }
 }
 
 extension ProjectQuery.Data.Project.Repository.Tree.LastCommit: NewCommit {
@@ -739,6 +740,14 @@ extension ProjectQuery.Data.Project.Repository.Tree.LastCommit: NewCommit {
 			return nil
 		}
 	}
+
+	var _lastPipelineIid: String? {
+		if let pipelines = pipelines?.nodes, pipelines.isNotEmpty {
+			return pipelines[0]?.iid
+		} else {
+			return nil
+		}
+	}
 }
 
 extension MergeRequestCommitsQuery.Data.Project.MergeRequest.Commits.Node: NewCommit {
@@ -758,6 +767,14 @@ extension MergeRequestCommitsQuery.Data.Project.MergeRequest.Commits.Node: NewCo
 	var _lastPipelineStatus: ApolloAPI.GraphQLEnum<GitLabAPI.PipelineStatusEnum>? {
 		if let pipelines = pipelines?.nodes, pipelines.isNotEmpty {
 			return pipelines[0]?.status
+		} else {
+			return nil
+		}
+	}
+
+	var _lastPipelineIid: String? {
+		if let pipelines = pipelines?.nodes, pipelines.isNotEmpty {
+			return pipelines[0]?.iid
 		} else {
 			return nil
 		}

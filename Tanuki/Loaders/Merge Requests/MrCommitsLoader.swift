@@ -38,7 +38,7 @@ struct MrCommitsLoader: View {
 				{
 					ForEach(commits, id: \.?.shortId) { maybeCommit in
 						if let commit = maybeCommit {
-							SmallCommitView(commit, projectId)
+							SmallCommitView(commit, projectId, fullPath: fullPath)
 						}
 					}
 				} else {
