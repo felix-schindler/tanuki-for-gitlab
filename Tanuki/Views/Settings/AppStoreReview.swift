@@ -5,15 +5,12 @@
 //  Created by Felix Schindler on 18.02.26.
 //
 
-import StoreKit
 import SwiftUI
 
 struct AppStoreReview: View {
-	@Environment(\.requestReview) var requestReview
-
 	public var body: some View {
-		Button("App Store Review", systemImage: Icons.star.rawValue) {
-			requestReview()
+		Link(destination: URL(string: "https://apps.apple.com/app/id6446419487?action=write-review")!) {
+			Label("App Store Review", systemImage: Icons.star.rawValue)
 		}
 	}
 }
