@@ -30,10 +30,12 @@ struct AddInstanceView: View {
 					Label("GitLab.com (OAuth)", systemImage: "person.badge.key")
 				}
 				NavigationLink(destination: ConfigView()) {
-					Label("Self-Hosted", systemImage: Icons.server.rawValue)
+					Label("Self-Hosted / PAT", systemImage: Icons.server.rawValue)
 				}
 			} footer: {
-				Text("OAuth opens gitlab.com in a browser. Self-hosted instances sign in with a personal access token.")
+				Text(
+					"OAuth opens gitlab.com in a browser. PATs work on gitlab.com and self-hosted instances."
+				)
 			}
 		}.navigationTitle("Add Instance")
 	}

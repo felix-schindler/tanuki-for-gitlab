@@ -63,7 +63,9 @@ struct ConfigView: View {
 					Label("Required scopes", systemImage: "checkmark.circle.fill")
 				},
 				footer: {
-					Text("The token needs access to the REST API v4 and the GraphQL API.")
+					Text(
+						"You can of course give the token less permission (e.g. only read capabilities) but then you won't be able to use all features the app has to offer. You're welcome to browse the code yourself on GitHub to make sure you trust this app."
+					)
 				})
 		}.toolbar {
 			AsyncButton("Save", systemImage: "checkmark") {
@@ -71,7 +73,7 @@ struct ConfigView: View {
 			}
 		}
 		.scrollDismissesKeyboard(.immediately)
-		.navigationTitle("Self-Hosted")
+		.navigationTitle("PAT Instance")
 	}
 
 	private func save() async {
