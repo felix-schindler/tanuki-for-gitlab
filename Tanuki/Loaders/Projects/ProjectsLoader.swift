@@ -9,6 +9,24 @@ import GitLabAPI
 import SwiftUI
 import TanukiShared
 
+private enum ProjectSort: String, CaseIterable, Identifiable {
+	case created = "created_at"
+	case updated = "updated_at"
+	case lastActivity = "last_activity_at"
+	case name = "name"
+
+	var id: String { rawValue }
+
+	var label: String {
+		switch self {
+		case .created: "Created"
+		case .updated: "Updated"
+		case .lastActivity: "Last activity"
+		case .name: "Name"
+		}
+	}
+}
+
 struct ProjectsLoader: View {
 	@State
 	private var pager = PagedQuery<ProjectsQuery, SmallProject>(
@@ -33,6 +51,7 @@ struct ProjectsLoader: View {
 	@State public private(set) var notAimedForDeletion: Bool = true
 	@State public private(set) var markedForDeletionOn: SwiftUI.Date? = nil
 	@State public private(set) var active: Bool? = nil
+	@State private var sort: ProjectSort = .updated
 
 	private func query(after: GraphQLNullable<String> = .none) -> ProjectsQuery {
 		return ProjectsQuery(
@@ -41,7 +60,7 @@ struct ProjectsLoader: View {
 			membership: .some(self.membership),
 			search: GraphFilter.toFilter(self.search),
 			personal: .some(self.personal),
-			sort: .none,
+			sort: .some(self.sort.rawValue),
 			withIssuesEnabled: .some(self.withIssuesEnabled),
 			withMergeRequestsEnabled: .some(self.withMergeRequestsEnabled),
 			archived: .some(.case(self.archived)),
@@ -75,6 +94,13 @@ struct ProjectsLoader: View {
 		}.sheet(isPresented: $showFilters, onDismiss: { showFilters = false }) {
 			NavigationStack {
 				Form {
+					Section {
+						Picker("Sort by", selection: $sort) {
+							ForEach(ProjectSort.allCases) { sort in
+								Text(sort.label).tag(sort)
+							}
+						}
+					}
 					Section {
 						VStack(alignment: .leading) {
 							Toggle("Membership", isOn: $membership)
