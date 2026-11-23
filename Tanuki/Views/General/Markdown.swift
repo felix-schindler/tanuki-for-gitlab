@@ -64,6 +64,7 @@ private struct HTMLMarkdown: View {
 		+ ".container{padding-left:0 !important;padding-right:0 !important;}"
 		+ "#contents>:first-child{margin-top:0 !important;}"
 		+ "#contents>:last-child{margin-bottom:0 !important;}"
+		+ "#contents table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}"
 
 	public var body: some View {
 		MarkdownUI(body: content, css: Self.compactCSS, styled: true)
