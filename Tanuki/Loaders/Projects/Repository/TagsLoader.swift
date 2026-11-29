@@ -30,8 +30,10 @@ struct TagsLoader: View {
 	}
 
 	private func load(reset: Bool) async {
+		// A failed refresh must not rewind the pager, or the footer appends page 1 again.
+		let page = reset ? RestPage() : pager
+
 		if reset {
-			pager.reset()
 			state.isLoading = true
 		} else {
 			state.isLoadingMore = true
@@ -46,13 +48,14 @@ struct TagsLoader: View {
 			let tags = try await API.get(
 				type: [Tag].self,
 				endpoint: "projects/\(projectId)/repository/tags",
-				query: pager.query
+				query: page.query
 			)
 
 			if Task.isCancelled { return }
+			pager = page
+			pager.advance(tags.count)
 			state.value = reset ? tags : (state.value ?? []) + tags
 			state.error = nil
-			pager.advance(tags.count)
 		} catch {
 			if Task.isCancelled { return }
 			state.error = error

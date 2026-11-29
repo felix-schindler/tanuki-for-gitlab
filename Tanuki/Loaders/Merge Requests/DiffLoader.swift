@@ -62,15 +62,17 @@ struct DiffLoader: View {
 		return "projects/\(projectId)/repository/commits/\(commitSha ?? "")/diff"
 	}
 
-	private var query: [String: String] {
-		var query = pager.query
+	private func query(_ page: RestPage) -> [String: String] {
+		var query = page.query
 		query["unidiff"] = String(unidiff)
 		return query
 	}
 
 	private func load(reset: Bool) async {
+		// A failed refresh must not rewind the pager, or the footer appends page 1 again.
+		let page = reset ? RestPage() : pager
+
 		if reset {
-			pager.reset()
 			state.isLoading = true
 		} else {
 			state.isLoadingMore = true
@@ -83,9 +85,11 @@ struct DiffLoader: View {
 
 		do {
 			let diffs = try await API.get(
-				type: [Diff].self, endpoint: endpoint, query: query)
+				type: [Diff].self, endpoint: endpoint, query: query(page))
 
 			if Task.isCancelled { return }
+			pager = page
+			pager.advance(diffs.count)
 			if reset {
 				state.value = diffs
 			} else {
@@ -96,7 +100,6 @@ struct DiffLoader: View {
 					+ diffs.filter { !known.contains($0.oldPath + "\0" + $0.newPath) }
 			}
 			state.error = nil
-			pager.advance(diffs.count)
 		} catch {
 			if Task.isCancelled { return }
 			state.error = error

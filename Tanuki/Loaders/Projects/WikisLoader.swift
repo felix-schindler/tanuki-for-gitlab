@@ -30,8 +30,10 @@ struct WikisLoader: View {
 	}
 
 	private func load(reset: Bool) async {
+		// A failed refresh must not rewind the pager, or the footer appends page 1 again.
+		let page = reset ? RestPage() : pager
+
 		if reset {
-			pager.reset()
 			state.isLoading = true
 		} else {
 			state.isLoadingMore = true
@@ -46,13 +48,14 @@ struct WikisLoader: View {
 			let pages = try await API.get(
 				type: [WikiPage].self,
 				endpoint: "projects/\(projectId)/wikis",
-				query: pager.query
+				query: page.query
 			)
 
 			if Task.isCancelled { return }
+			pager = page
+			pager.advance(pages.count)
 			state.value = reset ? pages : (state.value ?? []) + pages
 			state.error = nil
-			pager.advance(pages.count)
 		} catch {
 			if Task.isCancelled { return }
 			state.error = error

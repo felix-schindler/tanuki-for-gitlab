@@ -22,8 +22,10 @@ struct BranchesLoader: View {
 	}
 
 	private func load(reset: Bool) async {
+		// A failed refresh must not rewind the pager, or the footer appends page 1 again.
+		let page = reset ? RestPage() : pager
+
 		if reset {
-			pager.reset()
 			state.isLoading = true
 		} else {
 			state.isLoadingMore = true
@@ -38,13 +40,14 @@ struct BranchesLoader: View {
 			let branches = try await API.get(
 				type: [Branch].self,
 				endpoint: "projects/\(projectId)/repository/branches",
-				query: pager.query
+				query: page.query
 			)
 
 			if Task.isCancelled { return }
+			pager = page
+			pager.advance(branches.count)
 			state.value = reset ? branches : (state.value ?? []) + branches
 			state.error = nil
-			pager.advance(branches.count)
 		} catch {
 			if Task.isCancelled { return }
 			state.error = error

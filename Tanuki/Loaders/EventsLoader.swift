@@ -62,8 +62,10 @@ struct EventsLoader: View {
 	}
 
 	private func load(reset: Bool) async {
+		// A failed refresh must not rewind the pager, or the footer appends page 1 again.
+		let page = reset ? RestPage() : pager
+
 		if reset {
-			pager.reset()
 			state.isLoading = true
 		} else {
 			state.isLoadingMore = true
@@ -76,12 +78,13 @@ struct EventsLoader: View {
 
 		do {
 			let events = try await API.get(
-				type: [Event].self, endpoint: endpoint, query: pager.query)
+				type: [Event].self, endpoint: endpoint, query: page.query)
 
 			if Task.isCancelled { return }
+			pager = page
+			pager.advance(events.count)
 			state.value = reset ? events : (state.value ?? []) + events
 			state.error = nil
-			pager.advance(events.count)
 		} catch {
 			if Task.isCancelled { return }
 			state.error = error
