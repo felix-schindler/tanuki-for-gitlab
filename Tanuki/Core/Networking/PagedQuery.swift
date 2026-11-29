@@ -59,8 +59,10 @@ where Query.ResponseFormat == SingleResponseFormat {
 	func start(_ query: Query, setCursor: @escaping @Sendable (inout Query, String) -> Void) async {
 		generation += 1
 		let current = generation
-		await pager?.reset()
 		subscription?.cancel()
+		await pager?.reset()
+		// A newer start ran while the old pager was resetting; its pager owns the screen now.
+		guard current == generation else { return }
 
 		// Keep the old rows while the same query reloads; a filter change must not mix results.
 		if query != currentQuery {
