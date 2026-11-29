@@ -130,9 +130,10 @@ struct CommitsLoader: View {
 
 	private func loadBranches() async {
 		do {
-			self.branches = try await API.allPages(
-				[Branch].self,
-				endpoint: "projects/\(projectId)/repository/branches"
+			self.branches = try await API.get(
+				type: [Branch].self,
+				endpoint: "projects/\(projectId)/repository/branches",
+				query: ["per_page": "100"]
 			)
 		} catch let error {
 			Notify.status(.error, error.localizedDescription)
