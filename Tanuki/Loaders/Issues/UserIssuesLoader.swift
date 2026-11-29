@@ -117,8 +117,7 @@ struct UserIssuesLoader: View {
 						"All caught up!", systemImage: Icons.issues.rawValue,
 						description: "There are no Issues")
 				} else {
-					ForEach(0..<issues.count, id: \.self) { index in
-						let (fullPath, issue) = issues[index]
+					ForEach(issues, id: \.1.webUrl) { fullPath, issue in
 						SmallIssueView(fullPath, issue)
 					}
 				}
