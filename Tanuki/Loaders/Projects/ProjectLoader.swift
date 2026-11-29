@@ -21,16 +21,6 @@ enum NavDest {
 		snippet
 }
 
-struct ProjectLoadError: LocalizedError {
-	let fullPath: String
-	let messages: [String]
-
-	var errorDescription: String? {
-		let detail = messages.first ?? "GitLab returned no project."
-		return "Couldn't load “\(fullPath)”: \(detail)"
-	}
-}
-
 private struct SpecialFile {
 	let name: String
 	let content: String

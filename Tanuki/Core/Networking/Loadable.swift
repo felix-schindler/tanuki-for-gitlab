@@ -22,5 +22,4 @@ struct Loadable<Value> {
 
 	var isInitialLoading: Bool { value == nil && isLoading }
 	var isColdFailure: Bool { value == nil && error != nil }
-	var isRefreshing: Bool { value != nil && isLoading }
 }
