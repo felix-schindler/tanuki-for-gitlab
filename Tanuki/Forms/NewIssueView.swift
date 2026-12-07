@@ -133,6 +133,7 @@ struct NewIssueView: View {
 
 		if setDueDate {
 			let inputFormatter = DateFormatter()
+			inputFormatter.locale = Locale(identifier: "en_US_POSIX")
 			inputFormatter.dateFormat = "yyyy-MM-dd"
 
 			body["due_date"] = .string(inputFormatter.string(from: dueDate))

@@ -134,10 +134,10 @@ where Query.ResponseFormat == SingleResponseFormat {
 	func loadMore() async {
 		guard let pager, !state.isLoadingMore, await pager.canLoadNext else { return }
 		state.isLoadingMore = true
+		defer { state.isLoadingMore = false }
 		do {
 			try await pager.loadNext()
 		} catch {
-			state.isLoadingMore = false
 			if !(error is PaginationError), !(error is CancellationError) {
 				Notify.status(.error)
 			}

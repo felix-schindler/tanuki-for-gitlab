@@ -94,27 +94,26 @@ struct CommitsLoader: View {
 	private var loadTask: Task<Void, Never>?
 
 	private func loadCommits(reset: Bool = true) async {
-		if reset {
-			pager.reset()
-		}
+		let page = reset ? RestPage() : pager
 
 		do {
-			let page = try await API.get(
+			let commits = try await API.get(
 				type: [Commit].self,
 				endpoint: "projects/\(projectId)/repository/commits",
-				query: ["ref_name": refName].merging(pager.query) { _, new in new }
+				query: ["ref_name": refName].merging(page.query) { _, new in new }
 			)
 
 			if Task.isCancelled { return }
-			pager.advance(page.count)
+			pager = page
+			pager.advance(commits.count)
 			if reset {
-				self.commits = .success(page)
+				self.commits = .success(commits)
 			} else if case .success(let existing) = self.commits {
-				self.commits = .success(existing + page)
+				self.commits = .success(existing + commits)
 			}
 		} catch let error {
 			if Task.isCancelled { return }
-			if reset {
+			if case .none = self.commits {
 				self.commits = .failure(error)
 			}
 			Notify.status(.error)
@@ -167,7 +166,12 @@ struct CommitsLoader: View {
 									.onChange(of: refName) {
 										loadTask?.cancel()
 										loadTask = Task {
+											commits = nil
+											isLoading = true
 											await loadCommits()
+											if !Task.isCancelled {
+												isLoading = false
+											}
 										}
 									}
 							} else {

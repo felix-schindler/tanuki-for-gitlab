@@ -28,18 +28,21 @@ struct EntityLoader: View {
 		self.fullPath = fullPath
 		self.route = route
 		_loader = State(
-			initialValue: ApolloLoader(extract: { data in
-				if let project = data.project, let id = project.id.toIntId() {
-					return .project(id: id, rootRef: project.repository?.rootRef)
-				}
-				if let group = data.group, let id = group.id?.toIntId() {
-					return .group(id: id)
-				}
-				if route == nil, !fullPath.contains("/"), data.user != nil {
-					return .user(username: fullPath)
-				}
-				return nil
-			}))
+			initialValue: ApolloLoader(
+				extract: { data in
+					if let project = data.project, let id = project.id.toIntId() {
+						return .project(id: id, rootRef: project.repository?.rootRef)
+					}
+					if let group = data.group, let id = group.id?.toIntId() {
+						return .group(id: id)
+					}
+					if route == nil, !fullPath.contains("/"), data.user != nil {
+						return .user(username: fullPath)
+					}
+					return nil
+				},
+				emptyError: LoadableError.notFound(
+					"Couldn't load “\(fullPath)”: no project, group or user at this path.")))
 	}
 
 	var body: some View {

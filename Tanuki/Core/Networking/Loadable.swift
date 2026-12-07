@@ -7,9 +7,13 @@ import Foundation
 
 enum LoadableError: LocalizedError {
 	case empty
+	case notFound(String)
 
 	var errorDescription: String? {
-		"The server returned no data."
+		switch self {
+		case .empty: "The server returned no data."
+		case .notFound(let detail): detail
+		}
 	}
 }
 

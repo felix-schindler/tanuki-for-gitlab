@@ -15,12 +15,14 @@ final class ApolloLoader<Query: GraphQLQuery, Value>
 where Query.ResponseFormat == SingleResponseFormat {
 	private(set) var state = Loadable<Value>()
 	private let extract: (Query.Data) -> Value?
+	private let emptyError: Error
 
 	/// Bumped by every load/refresh so a slow stream cannot overwrite a newer result.
 	private var generation = 0
 
-	init(extract: @escaping (Query.Data) -> Value?) {
+	init(extract: @escaping (Query.Data) -> Value?, emptyError: Error = LoadableError.empty) {
 		self.extract = extract
+		self.emptyError = emptyError
 	}
 
 	/// Paint the cache, then replace it with the network result.
@@ -67,7 +69,7 @@ where Query.ResponseFormat == SingleResponseFormat {
 	private func finish(_ current: Int) {
 		guard current == generation, !Task.isCancelled else { return }
 		if state.value == nil, state.error == nil {
-			state.error = LoadableError.empty
+			state.error = emptyError
 		}
 		state.isLoading = false
 	}
