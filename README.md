@@ -18,7 +18,7 @@ To fetch the latest schema and generate the API code, run:
 ```bash
 make install-apollo-cli
 make fetch-schema
-make generate-apollo
+make spec
 ```
 
 ### GitHub contributions
@@ -34,8 +34,7 @@ git fetch github pull/<id>/head:pr-<id>
 2. Add changelog in `changelogs/v<version>.md`
 3. Tag branch `git push origin v<version>`
 
-Pushing the tag triggers `.github/workflows/release.yml` +
-`.gitea/workflows/release.yml`, which create releases with the body from
+Pushing the tag triggers `.github/workflows/release.yml`, which creates releases with the body from
 `changelogs/v<version>.md`.
 
 ## Feature comparison

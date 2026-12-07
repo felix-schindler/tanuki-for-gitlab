@@ -5,13 +5,13 @@ Native iOS GitLab client (SwiftUI, Swift 6.0). Xcode project, no unit tests.
 ## Build
 
 - Open `Tanuki.xcodeproj` in Xcode. Targets: `Tanuki` (iOS app) + `Tanuki Watch App`.
-- Or: `xcodebuild -project Tanuki.xcodeproj -scheme Tanuki -destination 'generic/platform=iOS Simulator' build`
+- Or: `make build` (iPhone 17e simulator) / `xcodebuild -project Tanuki.xcodeproj -scheme Tanuki -destination 'generic/platform=iOS Simulator' build`. The app target depends on the watch target, so both compile.
 - Swift packages resolve from network on first build (Alamofire, Apollo, swift-markdown-ui, etc.).
 
-## Format / lint
+## Format
 
-- `make fmt` — format in place; `make lint` — check only (fails with finding count); `make check` — runs `fmt` then `lint`.
-- Uses `swift format` with `{lineLength:120, tabs}`. Scope is `./Tanuki`, `./Tanuki Watch App`, `./Emoji` and `./Shared` — do not reformat `GitLabAPI/` (generated).
+- `make fmt` — format in place. There is no lint/check target; review the diff yourself.
+- Uses `swift format` with `{lineLength:120, tabs}`. Scope is `./Tanuki`, `./Tanuki Watch App` and `./Shared` — do not reformat `GitLabAPI/` (generated).
 
 ## GraphQL (Apollo iOS, `exact: 2.4.0` in `GitLabAPI/Package.swift`)
 
@@ -30,4 +30,4 @@ Native iOS GitLab client (SwiftUI, Swift 6.0). Xcode project, no unit tests.
 
 ## Release
 
-Bump `MARKETING_VERSION` in Xcode → add `changelogs/v<version>.md` → `git push origin v<version>`. Tag `v*` triggers `.github/workflows/release.yml`, which uses the changelog file as release body.
+Bump `MARKETING_VERSION` in Xcode → add `changelogs/v<version>.md` → `git push origin v<version> && git push github v<version>`. Only the GitHub remote runs `.github/workflows/release.yml`, which uses the changelog file as release body; the Gitea remote has no release workflow.
