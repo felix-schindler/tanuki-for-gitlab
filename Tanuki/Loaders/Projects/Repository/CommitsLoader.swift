@@ -166,7 +166,7 @@ struct CommitsLoader: View {
 									.onChange(of: refName) {
 										loadTask?.cancel()
 										loadTask = Task {
-											commits = nil
+											self.commits = nil
 											isLoading = true
 											await loadCommits()
 											if !Task.isCancelled {
