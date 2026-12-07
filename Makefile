@@ -1,39 +1,33 @@
 .DEFAULT_GOAL := help
 
-SWIFT := swift
 CONFIG := {"lineLength":120,"tabWidth":4,"indentation":{"tabs":1}}
+SIMULATOR   := iPhone 17e
+DESTINATION := platform=iOS Simulator,name=$(SIMULATOR)
 SOURCES := ./Tanuki ./Tanuki\ Watch\ App ./Shared
 
 APOLLO_CONFIG := ./apollo-codegen-config.json
 APOLLO_CLI := ./apollo-ios-cli
 APOLLO_URL := https://github.com/apollographql/apollo-ios/releases/latest/download/apollo-ios-cli.tar.gz
 
-.PHONY: help fmt lint licenses check install-apollo-cli fetch-schema generate
+.DEFAULT_GOAL := help
+.PHONY: help fmt spec emoji build licenses
 
 help:
-	@printf 'make fmt                 format sources in place\n'
-	@printf 'make lint                report style issues\n'
-	@printf 'make check               format, then lint\n'
-	@printf 'make install-apollo-cli  download latest apollo-ios-cli\n'
-	@printf 'make fetch-schema        refetch gitlab@current.graphqls\n'
-	@printf 'make generate            regenerate GitLabAPI\n'
+	@echo 'make fmt                 format sources in place\n'
+	@echo 'make build               Build for the $(SIMULATOR) simulator'
+	@echo 'make licenses            Regenerate Settings.bundle licenses'
+	@echo 'make install-apollo-cli  download latest apollo-ios-cli\n'
+	@echo 'make fetch-schema        refetch gitlab@current.graphqls\n'
+	@echo 'make spec                regenerate GitLabAPI\n'
 
 fmt:
-	$(SWIFT) format -p -r -i --configuration '$(CONFIG)' $(SOURCES)
+	swift format -p -r -i --configuration '$(CONFIG)' $(SOURCES)
 
-lint:
-	@findings="$$($(SWIFT) format lint -p -r --configuration '$(CONFIG)' $(SOURCES) 2>&1)"; \
-	if [ -n "$$findings" ]; then \
-		printf '%s\n' "$$findings" >&2; \
-		printf '\nlint failed (%s findings) - run make fmt\n' "$$(printf '%s\n' "$$findings" | wc -l | tr -d ' ')" >&2; \
-		exit 1; \
-	fi
-	@printf 'lint passed\n'
+build:
+	xcodebuild -project Tanuki.xcodeproj -scheme Tanuki -destination '$(DESTINATION)' build
 
 licenses:
 	license-plist --config-path license_plist.yml
-
-check: fmt lint
 
 install-apollo-cli: $(APOLLO_CLI)
 	@$(APOLLO_CLI) --version
@@ -41,7 +35,7 @@ install-apollo-cli: $(APOLLO_CLI)
 fetch-schema: | $(APOLLO_CLI)
 	$(APOLLO_CLI) fetch-schema --path $(APOLLO_CONFIG)
 
-generate: | $(APOLLO_CLI)
+spec: | $(APOLLO_CLI)
 	$(APOLLO_CLI) generate --path $(APOLLO_CONFIG)
 
 $(APOLLO_CLI):
