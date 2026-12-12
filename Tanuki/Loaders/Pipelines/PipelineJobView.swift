@@ -81,9 +81,6 @@ struct PipelineJobView: View {
 
 				ScrollView(.horizontal) {
 					HStack {
-						if let duration = durationString(job.duration) {
-							PillView(duration)
-						}
 						if let startedAt = job.startedAt {
 							PillView(Date.fromToString(startedAt, timeStyle: .short))
 						}

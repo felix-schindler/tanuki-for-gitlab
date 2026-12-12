@@ -14,6 +14,9 @@ struct PipelineStatus: View {
 	private let color: SwiftUI.Color
 	private let pipeline: (fullPath: String, iid: String)?
 
+	@State
+	private var showPipeline = false
+
 	init(_ state: GraphQLEnum<GitLabAPI.PipelineStatusEnum>, fullPath: String? = nil, iid: String? = nil) {
 		self.state = state
 
@@ -66,18 +69,22 @@ struct PipelineStatus: View {
 
 	public var body: some View {
 		if let pipeline {
-			NavigationLink(
-				destination: PipelineLoader(fullPath: pipeline.fullPath, iid: pipeline.iid),
-				label: {
-					Image(systemName: icon)
-						.foregroundStyle(self.color)
-				}
-			)
+			// A NavigationLink in a List row takes half the row's width and loses the button style,
+			// so the round button pushes the destination itself.
+			Button {
+				showPipeline = true
+			} label: {
+				Image(systemName: icon)
+					.foregroundStyle(self.color)
+			}
 			.labelStyle(.iconOnly)
 			.controlSize(.mini)
 			.adaptiveButtonStyle()
 			.buttonBorderShape(.circle)
 			.accessibilityLabel("Pipeline status")
+			.navigationDestination(isPresented: $showPipeline) {
+				PipelineLoader(fullPath: pipeline.fullPath, iid: pipeline.iid)
+			}
 		} else {
 			Image(systemName: icon)
 				.foregroundStyle(self.color)
